@@ -407,14 +407,27 @@ User message:
         ]
     }
 
-    async with httpx.AsyncClient(timeout=30) as client:
-        response = await client.post(
-            GEMINI_URL,
-            headers=headers,
-            json=data,
-        )
+    try:
+        async with httpx.AsyncClient(timeout=30) as client:
+            response = await client.post(
+                GEMINI_URL,
+                headers=headers,
+                json=data,
+            )
 
-    response.raise_for_status()
+        response.raise_for_status()
+
+    except httpx.HTTPStatusError as e:
+        print("MEMORY EXTRACTION API ERROR:", e)
+        return None
+
+    except httpx.ReadTimeout:
+        print("MEMORY EXTRACTION TIMEOUT")
+        return None
+
+    except httpx.RequestError as e:
+        print("MEMORY EXTRACTION REQUEST ERROR:", e)
+        return None
 
     result = response.json()
 
